@@ -258,6 +258,7 @@ impl ClientShellConfig {
             copy_on_select: config.ui.copy_on_select,
             clipboard_toast_enabled: config.ui.toast.clipboard.enabled,
             clipboard_toast_position: config.ui.toast.clipboard.position,
+            session_name: crate::session::DEFAULT_SESSION_NAME.to_owned(),
             theme_name: theme_runtime.manual_name.clone(),
             theme_runtime,
             palette: crate::app::client_palette_from_config(config),
@@ -290,6 +291,14 @@ impl ClientShellConfig {
 
     pub(crate) fn with_startup_config_diagnostic(mut self, diagnostic: Option<String>) -> Self {
         self.startup_config_diagnostic = diagnostic;
+        self
+    }
+
+    /// `None` is the default session.
+    pub(crate) fn with_session_name(mut self, name: Option<String>) -> Self {
+        if let Some(name) = name {
+            self.session_name = name;
+        }
         self
     }
 

@@ -334,7 +334,17 @@ impl ClientShellState {
         let mobile_navigate_panel = !layout.mobile_header.is_empty()
             && self.mode == ClientShellMode::Navigate
             && self.endpoint_error.is_none();
-        let mode_bar = if mobile_navigate_panel || self.overlay.is_some() {
+        let app_status = self
+            .config
+            .app_tokens()
+            .filter(|_| !layout.status_bar.is_empty())
+            .copied();
+        // App style draws its own status bar. Copy mode and connection errors
+        // keep the classic bar, moved onto the chrome.
+        let classic_bar = app_status.is_none()
+            || self.mode == ClientShellMode::Copy
+            || self.endpoint_error.is_some();
+        let mode_bar = if mobile_navigate_panel || self.overlay.is_some() || !classic_bar {
             None
         } else {
             render::render_mode_bar(
@@ -348,17 +358,27 @@ impl ClientShellState {
                 &self.config.palette,
             )
         };
-        if let Some(app) = self
-            .config
-            .app_tokens()
-            .filter(|_| !layout.status_bar.is_empty())
-        {
-            app_chrome::finish_status_bar(
-                &mut buffer,
-                layout.status_bar,
-                &self.config.palette,
-                app,
-            );
+        if let Some(app) = app_status.as_ref() {
+            if mode_bar.is_some() {
+                app_chrome::finish_status_bar(
+                    &mut buffer,
+                    layout.status_bar,
+                    &self.config.palette,
+                    app,
+                );
+            } else {
+                app_status_bar::render(
+                    &mut buffer,
+                    layout.status_bar,
+                    self.mode,
+                    &snapshot.agents,
+                    &self.config.session_name,
+                    &self.config.keybinds,
+                    &self.config.palette,
+                    app,
+                    &mut corners,
+                );
+            }
         }
         if mode_bar == Some(layout.tab_bar) {
             self.hits.tabs.clear();

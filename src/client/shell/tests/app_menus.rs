@@ -8,6 +8,8 @@ use crate::config::{CornersConfig, UiStyleConfig};
 
 const COLS: u16 = 177;
 const ROWS: u16 = 48;
+/// A status bar column between the key hints and the counts: bare chrome.
+const STATUS_GAP_X: u16 = 100;
 
 fn config(style: UiStyleConfig) -> ClientShellConfig {
     let mut config = Config::default();
@@ -160,9 +162,12 @@ fn scrim_fades_everything_outside_the_menu() {
     assert_eq!(content.fg, scrimmed(palette.text));
     assert_eq!(content.bg, scrimmed(app.pane_bg));
 
-    // Chrome: the status bar row is blended from its own color.
-    let status = cell(&open, 2, ROWS - 1);
-    assert_eq!(cell(&closed, 2, ROWS - 1).bg, color(app.chrome_bg));
+    // Chrome: the status bar's bare stretch is blended from its own color.
+    let status = cell(&open, STATUS_GAP_X, ROWS - 1);
+    assert_eq!(
+        cell(&closed, STATUS_GAP_X, ROWS - 1).bg,
+        color(app.chrome_bg)
+    );
     assert_eq!(status.bg, scrimmed(app.chrome_bg));
 
     // The menu itself is untouched, and its caps sit on the faded chrome.
@@ -283,7 +288,7 @@ fn large_overlays_float_centered_in_the_panel() {
 
     // The scrim is behind it.
     let pane = state.hits.panes.first().map(|hit| hit.inner_rect);
-    let status = cell(&frame, 2, ROWS - 1);
+    let status = cell(&frame, STATUS_GAP_X, ROWS - 1);
     assert_eq!(status.bg, scrimmed(app.chrome_bg), "{pane:?}");
 }
 

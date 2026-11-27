@@ -1565,6 +1565,7 @@ mod tests {
             "text",
             palette.text,
             &[
+                app.chrome_bg,
                 app.card_bg,
                 app.card_hover_bg,
                 app.card_focus_bg,

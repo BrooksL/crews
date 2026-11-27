@@ -37,6 +37,8 @@ pub(crate) struct ClientShellConfig {
     pub(super) copy_on_select: bool,
     pub(super) clipboard_toast_enabled: bool,
     pub(super) clipboard_toast_position: crate::config::ToastClipboardPosition,
+    /// The herdr session this client is attached to, shown in the app status bar.
+    pub(super) session_name: String,
     pub(super) theme_name: String,
     pub(super) theme_runtime: crate::app::state::ThemeRuntimeConfig,
     pub(super) palette: Palette,
